@@ -78,81 +78,68 @@ public class autonomo2 extends LinearOpMode {
             backRight.setPower(-0);
             frontLeft.setPower(-0);
             backLeft.setPower(0);
-            Shooter.setPower(0.55);
-            Shooter1.setPower(-0.60);
+            Shooter.setPower(0);
+            Shooter1.setPower(-0);
             Indexer.setPower(0);
             sleep(1600);
             
             // Robô anda para frente
-            frontRight.setPower(-0.41);
+            frontRight.setPower(-0.5);
             backRight.setPower(-0.5);
             frontLeft.setPower(-0.5);
-            backLeft.setPower(-0.41);
-            sleep(200);
+            backLeft.setPower(-0.5);
+            sleep(250);
             
-            // Robô para
+            // Robô para, e liga o shoooter
             frontRight.setPower(-0);
             backRight.setPower(-0);
             frontLeft.setPower(-0);
             backLeft.setPower(-0);
-            sleep(10000);
+            Shooter.setPower(0.50);
+            Shooter1.setPower(-0.50);
+            sleep(2500);
             
             // O robô faz o disparo dos póllens
-            Indexer.setPower(0.9);
+            Indexer.setPower(0.9); //disparo do primeiro polen
             sleep(1200);
 
             Indexer.setPower(0.0);
-            sleep(500);
+            sleep(800);
 
-            Indexer.setPower(0.9);
+            Indexer.setPower(0.9); //disparo do segundo polen
             sleep(1200);
 
             Indexer.setPower(0.0);
-            sleep(500);
+            sleep(800);
             
-            Indexer.setPower(0.9);
+            Indexer.setPower(0.9);//disparo do terceiro polen
             sleep(1200);
 
-            Shooter.setPower(0.5);
-            Shooter1.setPower(-0.5);
             Indexer.setPower(0.0);
-            sleep(500);
+            sleep(800);
             
-            Shooter.setPower(0.5);
-            Shooter1.setPower(-0.5);
-            Indexer.setPower(0.9);
-            sleep(1200);
+            Indexer.setPower(0.9); //disparo do quarto polen
+            sleep(1250);
 
-            Shooter.setPower(0.5);
-            Shooter1.setPower(-0.5);
+            Shooter.setPower(0.0);
+            Shooter1.setPower(0.0);
             Indexer.setPower(0.0);
-            sleep(500);
+            frontRight.setPower(-0.6);
+            backRight.setPower(0.6);
+            frontLeft.setPower(0.75);
+            backLeft.setPower(-0.6);
+            sleep(1500);
             
-            Shooter.setPower(-0);
-            Shooter1.setPower(-0);
-            Indexer.setPower(0);       
-            sleep(2000);
 
-            // Ir para frente 
-            frontRight.setPower(-0.41);
-            backRight.setPower(-0.5);
-            frontLeft.setPower(-0.5);
-            backLeft.setPower(-0.41);
-            sleep(300);
-            
-            // Se mover para a direita
-            frontRight.setPower(-0.41);
-            backRight.setPower(0.41);
-            frontLeft.setPower(0.41);
-            backLeft.setPower(-0.41);
-            sleep(1000);
-            
-            // Robô para
+            // Robo para 
             frontRight.setPower(-0);
             backRight.setPower(-0);
             frontLeft.setPower(-0);
             backLeft.setPower(-0);
-            sleep(500);
+            sleep(100);
+            
+            
+        
             
             // Fim do modo autônomo
         }
