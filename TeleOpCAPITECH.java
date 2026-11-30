@@ -1,7 +1,9 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode; //Informa qual pasta o arquivo está e tráz para o código todas as ferramentas 
 
 // FIX 1: Import all necessary hardware classes
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -10,14 +12,15 @@ import com.qualcomm.robotcore.hardware.DcMotorEx; // Import DcMotorEx
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-@TeleOp(name = "teleOPTESTE", group = "REV")
-public class teleOPTESTE extends OpMode {
+@TeleOp(name = "teleOPCAPITECH", group = "REV")
+public class teleOPCAPITECH extends OpMode {
 
     // 1. HARDWARE DECLARATIONS
     private DcMotor frontRight, backRight, frontLeft, backLeft;
-    private DcMotorEx Intake, Shooter, Indexer; // CORRECT: Use DcMotorEx for velocity features
-    private HuskyLens huskyLens;
-
+    private DcMotorEx Intake, Shooter, Shooter1, Indexer; // CORRECT: Use DcMotorEx for velocity features
+    private HuskyLens huskylens;
+    private CRServo Servo;
+    private HuskyLensHandler cameraHandler;
 
 
 
@@ -30,18 +33,24 @@ public class teleOPTESTE extends OpMode {
 
     // 3. STATE VARIABLES
     private int shooterState = 0; // 0=OFF, 1=Speed A (0.8), 2=Speed B (0.7)
+    private int intakeState = 0;
+    private boolean wasLeftTriggerPressed = false;
     private boolean wasRightTriggerPressed = false;
     private boolean wasAButtonPressed = false;
     private boolean wasBButtonPressed = false;
     private boolean wasXButtonPressed = false;
     private boolean wasYButtonPressed = false;
+    private boolean wasLeftBumperPressed = false;
+    
 
     // --- INIT ---
     @Override
     public void init() {
 
+        huskylens = hardwareMap.get(HuskyLens.class, "huskylens");
+        cameraHandler = new HuskyLensHandler(huskylens);
 
-
+        Servo = hardwareMap.get(CRServo.class, "Servo");
 
 
 
@@ -49,12 +58,15 @@ public class teleOPTESTE extends OpMode {
         // Map motors using DcMotorEx for velocity control on subsystems
         Intake = hardwareMap.get(DcMotorEx.class, "Intake");
         Shooter = hardwareMap.get(DcMotorEx.class, "Shooter");
+        Shooter1 = hardwareMap.get(DcMotorEx.class, "Shooter1");
         Indexer = hardwareMap.get(DcMotorEx.class, "Indexer");
         // Map drive motors using standard DcMotor (or DcMotorEx, if you prefer)
         frontRight = hardwareMap.get(DcMotor.class, "frontRight");
         backRight = hardwareMap.get(DcMotor.class, "backRight");
         frontLeft = hardwareMap.get(DcMotor.class, "frontLeft");
         backLeft = hardwareMap.get(DcMotor.class, "backLeft");
+
+        huskylens = hardwareMap.get(HuskyLens.class, "huskylens");
 
         // Set directions
         frontLeft.setDirection(DcMotor.Direction.REVERSE);
@@ -82,10 +94,8 @@ public class teleOPTESTE extends OpMode {
 
 
         // ... set all drive motors to BRAKE ...
+        // Verifica a comunicação
 
-
-        telemetry.addData("Status", "Initialization Complete");
-        telemetry.update();
     }
 
     // --- START ---
@@ -96,8 +106,19 @@ public class teleOPTESTE extends OpMode {
     // --- LOOP ---
     @Override
     public void loop() {
+
+        cameraHandler.update();
+        boolean tagDetectada = cameraHandler.isTagDetected();
+        HuskyLens.Block[] tags = cameraHandler.getTags();
+        
+
+        // 2. (Optional) If you want to use the dimensions for motor control when a specific state is active:
+
+
+
+
         // A. DRIVE TRAIN CONTROL
-        final double DEADBAND_THRESHOLD = 0.1;
+        final double DEADBAND_THRESHOLD = 0.05;
         double robotForward = gamepad1.left_stick_y;
         double robotStrafe = -gamepad1.left_stick_x;
         double robotRotate = -gamepad1.right_stick_x;
@@ -110,8 +131,9 @@ public class teleOPTESTE extends OpMode {
 
         // B. INPUTS & EDGE DETECTION
 
-
-        boolean isRightTriggerPressed = gamepad1.right_trigger > 0.5;
+        boolean isLeftBumperPressed = gamepad1.left_bumper;
+        boolean isLeftTriggerPressed = gamepad1.left_trigger > 0.2;
+        boolean isRightTriggerPressed = gamepad1.right_trigger > 0.2;
         boolean isAButtonPressed = gamepad1.a;
         boolean isRightBumperPressed = gamepad1.right_bumper;
         boolean isBButtonPressed = gamepad1.b;
@@ -129,48 +151,86 @@ public class teleOPTESTE extends OpMode {
             }
         }
         else if (isBButtonPressed && !wasBButtonPressed) {
-            if (shooterState == 0) {
+            if (shooterState == 1) {
                 shooterState = 2; // SPEED_B
             }
         }
-        else if (isXButtonPressed && !wasXButtonPressed) {
-            if (shooterState == 2) {
+
+
+        if (isLeftTriggerPressed && !wasLeftTriggerPressed) {
+            intakeState = 0; // OFF
+        }
+        else if (isLeftBumperPressed && !wasLeftBumperPressed) {
+            if (intakeState == 0) {
+                intakeState = 1; // SPEED_A
+            }
+        }
+        else if (isLeftTriggerPressed && !wasLeftTriggerPressed) {
+            if (intakeState == 2) {
+                intakeState = 1; // SPEED_B
+            }
+        }
+        else if (isBButtonPressed && !wasBButtonPressed) {
+            if (shooterState == 1) {
                 shooterState = 0; // SPEED_A
             }
         }
 
+
+        // SERVO.
+        if (isYButtonPressed) {
+            Servo.setPower(1.0); }
+            else {
+                Servo.setPower(0);
+            }
+       
+
         // D. SHOOTER MOTOR POWER APPLICATION (Unified Control)
         if (isRightBumperPressed) {
-            Shooter.setPower(0.75); // Override: Reverse (Spit out)
+            Shooter.setPower(-0.5); // Override: Reverse (Spit out)
+            Shooter1.setPower(0.5); // Override: Reverse (Spit out)11
         }
         else if (shooterState == 1) {
-            Shooter.setPower(-0.65); // SPEED_A
+            Shooter.setPower(0.5); // SPEED_A
+            Shooter1.setPower(-0.5); // Override: Reverse (Spit out)
         }
-        else if (shooterState == 2) {
-            Shooter.setPower(-0.5); // SPEED_B
+        else if (shooterState == 2 && tagDetectada) {
+            Shooter.setPower(0.8);
+
         }
         else {
             Shooter.setPower(0.0); // OFF
+            Shooter1.setPower(0.0); // SPEED_B
         }
 
 
         // E. INTAKE MOTOR CONTROL (Simple)
-        if (gamepad1.left_trigger > 0.1) {
-            Intake.setPower(0.8);
+        if (isLeftTriggerPressed) {
+            Intake.setPower(-0.85);
+
         }
-        else if (gamepad1.left_bumper) {
-            Intake.setPower(-0.8);
+        else if (intakeState == 0) {
+            Intake.setPower(0.0);
+        }
+        else if (intakeState == 1) {
+            Intake.setPower(0.85);
         }
         else {
             Intake.setPower(0.0);
         }
 
-        if (isYButtonPressed && !wasYButtonPressed) {
-            Indexer.setPower(0.8);
+//sabor
+        if (isYButtonPressed) {
+            Indexer.setPower(0.95);
         }
         else {
             Indexer.setPower(0);
         }
+
+
+        // huskylens
+
+
 
         // F. UPDATE STATE VARIABLES
         wasBButtonPressed = isBButtonPressed;
@@ -178,39 +238,35 @@ public class teleOPTESTE extends OpMode {
         wasRightTriggerPressed = isRightTriggerPressed;
         wasAButtonPressed = isAButtonPressed;
         wasYButtonPressed = isYButtonPressed;
+        wasLeftTriggerPressed = isLeftTriggerPressed;
+        wasLeftBumperPressed = isLeftBumperPressed;
+
 
         // G. ENCODER READINGS & CALCULATIONS
-        // The getVelocity() method of DcMotorEx gives Ticks/Second
         double shooterVelocity_TPS = Shooter.getVelocity();
-
-        // Calculate RPM: (Ticks/Sec / Ticks/Rev) * 60 Sec/Min
         double shooterRPM = (shooterVelocity_TPS / SHOOTER_TPR) * 60.0;
-
-        // Calculate RPS: (Ticks/Sec / Ticks/Rev)
-        double shooterRPS = shooterVelocity_TPS / SHOOTER_TPR; // RPS
-
-        double shooterTicks = Shooter.getCurrentPosition(); // Current Position (Ticks)
-
-
+        
         boolean isShooterReady = (shooterRPM >= (TARGET_SHOOTER_RPM - RPM_TOLERANCE))
-                && (shooterState != 0); // Must be spinning AND intended to be ON
+                                 && (shooterState != 0);
 
-        // The telemetry changes color by using a formatting tag, usually interpreted by the SDK.
-        // ** (Bold) or * (Italic) often triggers color changes based on values.
-        String readyStatus = isShooterReady ?
-                "**READY (" + (int)TARGET_SHOOTER_RPM + " RPM)**" :
-                "Warming Up (" + (int)TARGET_SHOOTER_RPM + " RPM)";
+        String readyStatus = isShooterReady ? 
+                             "**READY (" + (int)TARGET_SHOOTER_RPM + " RPM)**" : 
+                             "Warming Up (" + (int)TARGET_SHOOTER_RPM + " RPM)";
 
-
-        // I. TELEMETRY DISPLAY
+        // --- TELEMETRY DISPLAY ---
+        telemetry.addData("--- HUSKY LENS ---", "");
+        telemetry.addData("Tag Detected", tagDetectada);
+        if (tagDetectada) {
+            for (int i = 0; i < tags.length; i++) {
+                telemetry.addData("Tag ID " + tags[i].id, 
+                                  "Width: " + tags[i].width + " | Height: " + tags[i].height);
+            }
+        }
 
         telemetry.addData("--- SHOOTER STATUS ---", "");
-        // Missing Element: Color-Changing Telemetry
-        telemetry.addData("Shooter Status", readyStatus);
+        telemetry.addData("Shooter Status", readyStatus); 
         telemetry.addData("Target RPM", TARGET_SHOOTER_RPM);
         telemetry.addData("Current RPM", "%.0f", shooterRPM);
-        telemetry.addData("Current RPS", "%.2f", shooterRPS);
-        telemetry.addData("Current Ticks", shooterTicks);
 
         telemetry.addData("--- SUBSYSTEMS ---", "");
         telemetry.addData("Shooter State (0/1/2)", shooterState);
@@ -220,30 +276,33 @@ public class teleOPTESTE extends OpMode {
     }
 
     /**
-     * Drives the robot with the given forward, strafe, and rotate values.
+     - Drives the robot with the given forward, strafe, and rotate values.
      */
     public void drive(double forward, double strafe, double rotate) {
         // Mecanum drive kinematics and power setting (code remains the same)
+        final double VELOCIDADE_MAX = 0.9;
         double frontLeftPower = forward + strafe + rotate;
         double frontRightPower = forward - strafe - rotate;
         double backLeftPower = forward - strafe + rotate;
         double backRightPower = forward + strafe - rotate;
+
 
         double max = Math.abs(frontLeftPower);
         max = Math.max(max, Math.abs(frontRightPower));
         max = Math.max(max, Math.abs(backLeftPower));
         max = Math.max(max, Math.abs(backRightPower));
 
-        if (max > 1.0) {
+        if (max > 0.95) {
             frontLeftPower /= max;
             frontRightPower /= max;
             backLeftPower /= max;
             backRightPower /= max;
         }
-
-        frontLeft.setPower(frontLeftPower);
-        frontRight.setPower(frontRightPower);
-        backLeft.setPower(backLeftPower);
-        backRight.setPower(backRightPower);
+       
+        frontLeft.setPower(frontLeftPower*VELOCIDADE_MAX);
+        frontRight.setPower(frontRightPower*VELOCIDADE_MAX);
+        backLeft.setPower(backLeftPower*VELOCIDADE_MAX);
+        backRight.setPower(backRightPower*VELOCIDADE_MAX);
     }
+
 }
