@@ -154,7 +154,6 @@ public class Autonomo1 extends LinearOpMode {
             frontLeft.setPower(-0);
             backLeft.setPower(-0);
             sleep(1000);
-            
             // Fim do modo autônomo
         }
 
