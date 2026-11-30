@@ -8,8 +8,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 
-@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name = "AutonomoCAPITECH", group = "REV")
-public class AutonomoCAPITECH extends LinearOpMode {
+@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name = "Autonomo1", group = "REV")
+public class Autonomo1 extends LinearOpMode {
 
     private IMU imu;
     private DcMotor frontRight;
@@ -74,10 +74,13 @@ public class AutonomoCAPITECH extends LinearOpMode {
         if (opModeIsActive()) {
 
             // O robô se move 25cm para frente
-            frontRight.setPower(-0.41);
+            frontRight.setPower(-0.5);
             backRight.setPower(-0.5);
             frontLeft.setPower(-0.5);
-            backLeft.setPower(-0.41);
+            backLeft.setPower(-0.5);
+            
+            Shooter.setPower(0.49);
+            Shooter1.setPower(-0.55);
             sleep(350);
             
             // Prepara os motores para shootar os póllens
@@ -85,69 +88,50 @@ public class AutonomoCAPITECH extends LinearOpMode {
             backRight.setPower(-0);
             frontLeft.setPower(-0);
             backLeft.setPower(0);
-            Shooter.setPower(0.45);
-            Shooter1.setPower(-0.45);
+            
             Indexer.setPower(0);
             sleep(1600);
 
             // O robô faz o disparo dos póllens
-            Shooter.setPower(0.5);
-            Shooter1.setPower(-0.5);
             Indexer.setPower(0.9);
             sleep(1200);
-
-            Shooter.setPower(0.5);
-            Shooter1.setPower(-0.5);
+            
             Indexer.setPower(0.0);
             sleep(500);
 
-            Shooter.setPower(0.5);
-            Shooter1.setPower(-0.5);
             Indexer.setPower(0.9);
             sleep(1200);
-
-            Shooter.setPower(0.5);
-            Shooter1.setPower(-0.5);
+            
             Indexer.setPower(0.0);
             sleep(500);
             
-            Shooter.setPower(0.5);
-            Shooter1.setPower(-0.5);
             Indexer.setPower(0.9);
             sleep(1200);
 
-            Shooter.setPower(0.5);
-            Shooter1.setPower(-0.5);
             Indexer.setPower(0.0);
             sleep(500);
-            
-            Shooter.setPower(0.5);
-            Shooter1.setPower(-0.5);
+
             Indexer.setPower(0.9);
             sleep(1200);
 
-            Shooter.setPower(0.5);
-            Shooter1.setPower(-0.5);
-            Indexer.setPower(0.0);
-            sleep(500);
-            
-            Shooter.setPower(-0);
+            Shooter.setPower(0);
             Shooter1.setPower(-0);
-            Indexer.setPower(0);       
-            sleep(2000);
-
+            
+            Indexer.setPower(0.0);
+            sleep(500);
+           
             // Se mover para a esquerda
-            frontRight.setPower(0.41);
-            backRight.setPower(-0.41);
-            frontLeft.setPower(-0.41);
-            backLeft.setPower(0.41);
-            sleep(700);
+            frontRight.setPower(-0.51);
+            backRight.setPower(0.51);
+            frontLeft.setPower(0.51);
+            backLeft.setPower(-0.51);
+            sleep(600);
             
             // Ir para frente 
-            frontRight.setPower(-0.41);
+            frontRight.setPower(-0.5);
             backRight.setPower(-0.5);
             frontLeft.setPower(-0.5);
-            backLeft.setPower(-0.41);
+            backLeft.setPower(-0.5);
             sleep(2000);
             
             // Robô para
@@ -158,10 +142,10 @@ public class AutonomoCAPITECH extends LinearOpMode {
             sleep(400);
             
             // Se mover para a esquerda
-            frontRight.setPower(0.41);
-            backRight.setPower(-0.41);
-            frontLeft.setPower(-0.41);
-            backLeft.setPower(0.41);
+            frontRight.setPower(-0.51);
+            backRight.setPower(0.51);
+            frontLeft.setPower(0.51);
+            backLeft.setPower(-0.51);
             sleep(500);
             
             // Parar o robô 
