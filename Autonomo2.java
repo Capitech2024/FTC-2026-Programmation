@@ -8,8 +8,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 
-@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name = "Autonomous", group = "REV")
-public class autonomo2 extends LinearOpMode {
+@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name = "Autonomo2", group = "REV")
+public class Autonomo2 extends LinearOpMode {
 
     private IMU imu;
     private DcMotor frontRight;
@@ -20,6 +20,8 @@ public class autonomo2 extends LinearOpMode {
     private DcMotorEx Shooter1;
     private DcMotorEx Intake;
     private DcMotorEx Indexer;
+// Constantes de Ticks por Revolução (TPR)
+    private static final double SHOOTER_TPR = 28.0;     //1:1 UltraPlanetary
 
     @Override
     public void runOpMode() {
@@ -68,6 +70,19 @@ public class autonomo2 extends LinearOpMode {
 
         telemetry.addData("Status", "Pronto para iniciar");
         telemetry.update();
+         imu.resetYaw();
+
+        while (opModeIsActive()); {
+            double heading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+            
+            double shooterRPM = (Shooter.getVelocity() / SHOOTER_TPR) * 60.0;
+            double shooter1RPM = (Shooter1.getVelocity() / SHOOTER_TPR) * 60.0;
+
+            telemetry.addData("Angulo do Giroscópio", "%.2f graus", heading);
+            telemetry.addData("Shooter RPM", "%.0f", shooterRPM);
+            telemetry.addData("Shooter1 RPM", "%.0f", shooter1RPM);
+            telemetry.update();
+        }
 
         // -- INIT --
         waitForStart();
@@ -84,10 +99,10 @@ public class autonomo2 extends LinearOpMode {
             sleep(1600);
             
             // Robô anda para frente
-            frontRight.setPower(-0.5);
-            backRight.setPower(-0.5);
-            frontLeft.setPower(-0.5);
-            backLeft.setPower(-0.5);
+            frontRight.setPower(-0.4);
+            backRight.setPower(-0.4);
+            frontLeft.setPower(-0.4);
+            backLeft.setPower(-0.4);
             sleep(250);
             
             // Robô para, e liga o shoooter
@@ -95,40 +110,47 @@ public class autonomo2 extends LinearOpMode {
             backRight.setPower(-0);
             frontLeft.setPower(-0);
             backLeft.setPower(-0);
-            Shooter.setPower(0.50);
-            Shooter1.setPower(-0.50);
-            sleep(2500);
+            Shooter.setPower(0.49);
+            Shooter1.setPower(-0.55);
+            sleep(4000);
             
             // O robô faz o disparo dos póllens
-            Indexer.setPower(0.9); //disparo do primeiro polen
+            Indexer.setVelocity(1200); //disparo do primeiro polen
+            sleep(1000);
+
+            Indexer.setVelocity(0);
+            sleep(1000);
+
+            Indexer.setVelocity(1200); //disparo do segundo polen
             sleep(1200);
 
-            Indexer.setPower(0.0);
-            sleep(800);
-
-            Indexer.setPower(0.9); //disparo do segundo polen
-            sleep(1200);
-
-            Indexer.setPower(0.0);
-            sleep(800);
+            Indexer.setVelocity(0);
+            sleep(1000);
             
-            Indexer.setPower(0.9);//disparo do terceiro polen
+           Indexer.setVelocity(1200);//disparo do terceiro polen
             sleep(1200);
 
-            Indexer.setPower(0.0);
-            sleep(800);
+            Indexer.setVelocity(0);
+            sleep(1000);
             
             Indexer.setPower(0.9); //disparo do quarto polen
-            sleep(1250);
+            sleep(1200);
 
             Shooter.setPower(0.0);
             Shooter1.setPower(0.0);
             Indexer.setPower(0.0);
-            frontRight.setPower(-0.6);
-            backRight.setPower(0.6);
-            frontLeft.setPower(0.75);
-            backLeft.setPower(-0.6);
-            sleep(1500);
+            frontRight.setPower(-0.4);
+            backRight.setPower(0.4);
+            frontLeft.setPower(0.4);
+            backLeft.setPower(-0.4);
+            sleep(1400);
+            
+            frontRight.setPower(-0.4);
+            backRight.setPower(-0.4);
+            frontLeft.setPower(-0.4);
+            backLeft.setPower(-0.4);
+            sleep(500);
+            
             
 
             // Robo para 
@@ -138,23 +160,20 @@ public class autonomo2 extends LinearOpMode {
             backLeft.setPower(-0);
             sleep(100);
             
-            
-        
-            
-            // Fim do modo autônomo
-        }
-
-        imu.resetYaw();
+             imu.resetYaw();
 
         while (opModeIsActive()); {
             double heading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+            
+            double shooterRPM = (Shooter.getVelocity() / SHOOTER_TPR) * 60.0;
+            double shooter1RPM = (Shooter1.getVelocity() / SHOOTER_TPR) * 60.0;
 
             telemetry.addData("Angulo do Giroscópio", "%.2f graus", heading);
-
-            if (Shooter != null) {
-                telemetry.addData("Potencia Shooter", Shooter.getPower());
-                telemetry.update();
-            }
+            telemetry.addData("Shooter RPM", "%.0f", shooterRPM);
+            telemetry.addData("Shooter1 RPM", "%.0f", shooter1RPM);
+            telemetry.update();
+        }
+            // Fim do modo autônomo
         }
     }
 }
